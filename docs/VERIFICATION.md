@@ -29,3 +29,19 @@ Passed on this revision:
 - Browser QA on the actual server: lobby readiness without a checkbox/help button, twelve-district match, unavailable Capture explanation, Set Trap selection/save/lock, early simultaneous reveal, trap expiry explanation, Investigate preparation and reload recovery. Seven clearly named HTTP test sessions supplied the other seats for this UI check, not in-game bots. Mobile DOM measurements at 390px: no horizontal overflow, notebook above the board, working action shortcut; desktop two-column layout also inspected. Larger body/clue text and text map connections retained.
 
 Remaining: human balance/enjoyment and unassisted-learning acceptance at all required group sizes; wider accessibility review; hosted D1 delayed-write proof; public deployment/external-network acceptance and actual hosting usage. These automated infrastructure checks do not establish those outcomes. A fresh room is required for old prototype sessions; old stored matches are never run using mixed rules.
+
+# Visual identity refinement — October 30, 2026
+
+Presentation-only pass. Engine, room API, D1 schema, map topology, game timers and rules version are unchanged. See VISUAL_DESIGN.md for the palette, custom vector assets, typography, motion and optional audio decisions.
+
+Verified in this pass:
+
+- `npm test`: all 20 existing engine tests pass. `npm run build` and `npx tsc --noEmit` pass.
+- `node tests/http.mjs`: full independent two- and eight-session matches both captured in round two in the recorded run; existing authorization, room isolation, concurrency, privacy, recovery and idempotency assertions pass.
+- Actual browser eight-seat/twelve-district match: illustrated atlas, legal selection, private paper clues, saved-choice acknowledgment, trap-placement feedback and simultaneous reveal. Computed route animation was street-pulse during Resolution, with all routes treated equally, no hidden path indicated.
+- Actual browser two-seat/six-district match: investigation, movement, prepared action selection and a round-three capture from legitimate historical clues; capture feedback, terminal Ghost marker, trail and case-closed presentation verified. One test HTTP session supplied the other seat. Automated test clients are not an in-game feature or human acceptance.
+- Responsive checks measured 1280px desktop and 390px mobile viewports. The mobile page has no horizontal overflow, prioritizes the notebook above the map, and keeps the phase/action strip sticky. Text routes and labeled native controls remain available.
+- Browser audio controls: off initially, explicit enable, volume adjustment, mute, and off again after reload. No audio context is created before opt-in. Cues are local synthesized notes, not downloaded music; no background loop. Browser console showed no errors/warnings in the recorded check.
+- Inspected the loaded reduced-motion media rule: animation/transition/smooth-scroll are disabled, including hover transforms. An OS-level preference change and broader assistive-technology review were not performed.
+
+Human enjoyment/balance, external-network testing, hosted compatibility/public deployment, and wider accessibility/audio-device review remain unverified. No new deployment or capacity claim is implied.
