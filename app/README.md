@@ -16,6 +16,8 @@ Apply the initial migration once to a fresh local database. It creates tables an
 
 `npm run dev -- --port 5173` runs the development server after initialization. `npm start` serves the built version; rebuild and restart it after source changes.
 
-`npm test` runs deterministic rules tests. With the server on port 8787, `npm run test:http` runs independent automated HTTP clients, waits for real phase deadlines, and exercises two- and eight-seat rooms. It creates test rooms that expire normally. These clients are test infrastructure, never player substitutes in the game.
+`npm test` runs deterministic rules tests. With the server on port 8787, `npm run test:http` runs independent automated HTTP clients, waits for real phase deadlines, and exercises two- and eight-seat rooms. It creates test rooms that expire normally. `node tests/http.mjs --deadline-recovery` separately checks a real 75-second timeout, saved drafts, and a fresh next-round window; a local server restart during its printed waiting window can test persistence. These clients are test infrastructure, never player substitutes in the game.
 
 No API key or environment secret is needed. Guest identity uses a random HttpOnly cookie, secure over HTTPS and HTTP-compatible on local loopback. Set `TEST_URL` only to change the HTTP test origin. The local-only implementation is not registered or deployed as a Site.
+
+Current rules use six districts for 2–4 hunters and twelve for 5–8. Capture needs preparation from Investigate or a triggered trap; each hunter has one active two-movement trap. Rounds open directly into a 75-second choice window. Old-version rooms ask players to start fresh rather than silently switching rules. No D1 schema migration is required for this snapshot revision.

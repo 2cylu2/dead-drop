@@ -4,7 +4,7 @@
 
 > Design and build a live multiplayer game at a public link, with rules a new player can pick up without you explaining them.
 
-Every gate below requires evidence. These are future checks; none has been run against an implementation. Automated clients may test infrastructure, but do not substitute for human gameplay acceptance.
+Every gate below requires evidence. Consult VERIFICATION.md for recorded runs; listing a check here does not mean it passed. Automated clients may test infrastructure, but do not substitute for human gameplay acceptance.
 
 ## 2. Milestones
 
@@ -12,8 +12,8 @@ Every gate below requires evidence. These are future checks; none has been run a
 |---|---|---|
 | 1. Sites proof | Supported server route, D1 room/version, secure guest membership, two independent clients | All compatibility gates in `DEPLOYMENT.md`, including conflicting writes and database-time cutoff |
 | 2. Room foundation | Create/join/readiness/start, public chat, room isolation, reconnect, bounded retention | Capacity/start/join races, unauthorized reads, and session recovery pass |
-| 3. Complete engine | Six-round map/actions/clues/Ghost movement and terminal outcomes | Deterministic engine tests and full headless matches pass |
-| 4. Complete interface | Map, notebook, planning, countdown, resolution, help, results | Every control works end-to-end on desktop/mobile; stale requests and connection loss are clear |
+| 3. Complete engine | Six-round map/actions/clues/traps/preparation/Ghost movement and terminal outcomes | Deterministic engine tests and full headless matches pass |
+| 4. Complete interface | Map, notebook, planning, countdown, resolution, inline guidance, results | Every control works end-to-end on desktop/mobile; stale requests and connection loss are clear |
 | 5. Public acceptance | Published full game with human matches and load/privacy review | Required human and external checks below pass; actual hosting usage recorded |
 
 A reasonable planning allowance is several focused development days plus time to recruit human testers. Do not commit to a weekend deadline or mark a milestone complete without its exit evidence. Do not work on deferred mechanics while a core gate fails.
@@ -23,13 +23,15 @@ A reasonable planning allowance is several focused development days plus time to
 ### Engine
 
 - Every map edge, stay, illegal jump, shared district, and both Ghost tiebreak cases.
-- Starting assignment at 2 and 8 players; Ghost can overlap a starting hunter.
-- Exactly one Intelligence clue and at most one Investigate clue per hunter/round.
-- Intelligence excludes two distinct non-Ghost districts; Investigate includes the Ghost and a valid alternative not excluded by that round's clue.
+- Starting assignment and six/twelve-district scaling at 2–8 players; Ghost can overlap a starting hunter.
+- Exactly one Opening clue and at most one Investigate clue per hunter/round.
+- Opening excludes half the map’s districts, all distinct and non-Ghost; Investigate includes the Ghost and a valid alternative not excluded by that round's opening clue.
 - Clue ordering does not encode the real district; all historical observations remain true at their stamped time.
 - Simultaneous hunter movement precedes captures; every capture uses the same Ghost snapshot.
 - Single capture, shared capture, incorrect captures, and noncapturing hunters in the Ghost's district.
 - Investigate occurs only when capture has not ended the match; Ghost moves once in continuing rounds and never after a terminal result.
+- Preparation before Capture, spending on every attempt, persistence without stacking, and timeout preservation.
+- One private trap per hunter, replacement, two-movement expiry, entry-only activation, overlapping reports, preparation on trigger, and no terminal movement/activation.
 - Correct escape after round six, no score/tiebreaker, correct final path, and explicit abandonment.
 
 ### Networking, deadlines, and concurrency
@@ -63,7 +65,7 @@ Verify same-origin/CSRF protection, cookie security, text escaping, persistent r
 - **Unassisted learning:** at least two unfamiliar groups learn from the game and finish. Record every clarification they seek; fix recurring confusion.
 - **Accessibility:** keyboard-accessible controls and a text alternative to the map; mobile notebook/chat remain usable; state does not depend on color alone.
 
-Repeated one-round blind captures at eight players, an unused Investigate action, confusing historical clues, or consistently unsatisfying two-player play are balance failures. Revise the smallest rule involved, document it, and repeat the affected tests. Do not call a technically functional but deduction-free game complete.
+Dominant blind-capture strategies at eight players, an unused Investigate action, confusing historical clues, or consistently unsatisfying two-player play are balance failures. Revise the smallest rule involved, document it, and repeat the affected tests. Do not call a technically functional but deduction-free game complete.
 
 ## 5. Public and cost acceptance
 
@@ -76,3 +78,7 @@ A homepage, private preview, successful build, or successful deployment tool res
 ## 6. Evidence to record
 
 For each milestone, record date, application/version, environment, player/client count, expected outcome, actual outcome, and pass/fail/not-run status. Link exact automated test commands/results once they exist. Public release notes must state remaining limitations and the date/account assumptions behind free hosting.
+
+## October 30 revision gates
+
+Apply current GAME_RULES.md when older checklist wording differs. Test immediate 75-second decisions, no acknowledgment gate, rejection of voluntary Wait and unprepared Capture, early all-lock closure, private trap/preparation state, fresh-match randomness versus reconnect stability, final-round trap warning, and plain-language desktop/mobile onboarding without a How to play button. Old verification evidence describes the old version only. Human and hosted checks remain mandatory before a full release claim.

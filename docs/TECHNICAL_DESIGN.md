@@ -10,7 +10,7 @@ This is a proposed implementation architecture, not a tested deployment. Before 
 
 ## 2. Components
 
-- **Browser:** map, chat, notebook, help, planning inputs, countdown, and connection feedback.
+- **Browser:** map, chat, notebook, inline guidance, planning inputs, countdown, and connection feedback.
 - **Sites routes:** guest sessions, room membership, validated commands, synchronization, and server-only view construction.
 - **Pure engine:** legal movement, phase advancement, frozen simultaneous resolution, clue generation, Ghost movement, and victory.
 - **D1 repository:** durable room records, sessions, conditional writes, expiry, and bounded cleanup.
@@ -19,7 +19,7 @@ Random input and time must be injected into the pure engine for repeatable tests
 
 ## 3. Canonical state and player views
 
-One room record contains the authoritative match state and a monotonically increasing version. Keep roster, current positions, phase identifier, deadline, pending choices, issued clues, hidden Ghost state/history, bounded chat/event logs, expiry timestamps, and idempotency results together for atomic room updates.
+One room record contains the authoritative match state and a monotonically increasing version. Keep roster, current positions, phase identifier, deadline, pending choices, issued clues, hidden Ghost state/history, private preparation/traps/trap reports, rules version and map size, bounded chat/event logs, expiry timestamps, and idempotency results together for atomic room updates.
 
 Never serialize that record directly. Construct explicit allowlisted views:
 
@@ -54,7 +54,7 @@ The exact route names may follow the starter, but support these operations:
 | Create/join lobby | Guest session; validate room code/name/capacity; return membership only after commit |
 | Ready/start/leave | Membership; host check for start; enforce lobby rules |
 | Synchronize room | Membership; advance at most the due phase boundary, update presence when needed, return own view |
-| Save/lock choice | Membership and current Planning phase; validate destination/action, deadline, draft version, and lock |
+| Save/lock choice | Membership and current 75-second Planning phase; validate destination/action, deadline, draft version, and lock |
 | Send chat | Membership, text limits, and persistent rate limits |
 
 Use POST for synchronization because it may advance state. Read-only GET responses must not secretly perform gameplay mutations. Return authoritative version, phase identity, server time, and deadline with each snapshot. Ignore out-of-order responses on the client. An uncertain network acknowledgment means retry the same request ID or synchronize, not assume success.
@@ -93,7 +93,7 @@ On every authorized room command/synchronization:
 3. Commit the resulting transition through the conditional room update.
 4. Give the next timed phase a full duration from its committed transition time. Do not repeatedly catch up across several unobserved phases.
 
-Planning closes early when the final hunter locks. Resolution is computed atomically when Planning closes, including movement, captures, clues, and Ghost movement. A continuing room enters the six-second Resolution display; its deadline leads to the next Intelligence phase and that phase's clue issuance.
+Planning closes early when the final hunter locks. Resolution is computed atomically when Planning closes, including movement, preparation spending, captures, investigation clues/readiness, trap placement, Ghost movement, and private trap activation/expiry. A continuing room enters the six-second Resolution display; its deadline leads to the next 75-second Planning phase and that round’s opening clues.
 
 Enforce the Planning cutoff in the conditional database write using authoritative database time, not merely a timestamp checked before an await. Prove the supported time expression in the hosting milestone. Equality is late. A pre-deadline candidate that commits after the cutoff must fail and be reprocessed against the closed phase. Guard deadline transitions against early execution too.
 
@@ -112,3 +112,7 @@ Enforce logical expiry on every room access: 30 minutes of inactivity for lobbie
 Follow `ACCEPTANCE.md`. Start with a hosted two-client concurrency/session proof, then a complete tested engine, then the full interface. Test private-state isolation from the first milestone.
 
 Document actual install, local D1 migrations, test, build, preview, and publishing commands once selected. Keep schema migrations append-only, environment values outside source, and local D1 separate from hosted D1. No deployment or test result is implied by this design.
+
+## October 30 rules compatibility
+
+GAME_RULES.md supersedes old phase/action details. New rooms use rulesVersion=2; legacy snapshots are not upgraded in place or resolved with new mechanics. One 75-second Planning window and six-second Resolution replace the separate Intelligence window. Public views exclude other members’ preparation, traps, trap updates and reports. No schema migration is needed for fields stored in the room snapshot JSON. Session and room persistence, conditional writes, deadline guards and hosting gates remain unchanged.

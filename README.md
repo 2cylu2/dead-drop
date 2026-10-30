@@ -2,7 +2,7 @@
 
 A live multiplayer deduction and bluffing game for 2–8 human players.
 
-Find the Ghost in a six-district city. Read private clues, talk or bluff in public chat, and secretly choose where to move and whether to investigate or attempt a capture. Everyone acts together. Successful capturers win; if the Ghost escapes after six rounds, nobody wins.
+Find the Ghost in a six- or twelve-district city. Read private clues, talk or bluff in public chat, and secretly choose where to move and whether to investigate, set a trap, or use a prepared capture. Everyone acts together. Successful capturers win; if the Ghost escapes after six rounds, nobody wins.
 
 ## Acceptance criterion
 
@@ -13,15 +13,15 @@ The first release must be a complete playable game, including networking, privat
 ## MVP scope
 
 - Multiple independent rooms, each with 2–8 human players.
-- One fixed map; move to a neighbor or stay.
+- Six districts for 2–4 hunters, twelve for 5–8; move to a neighbor or stay.
 - Truthful, timestamped private clues and public chat where players may bluff.
-- Simultaneous Investigate, Capture, or Wait decisions.
+- Simultaneous Investigate, Set Trap, or prepared Capture decisions.
 - One public Ghost movement rule; no hidden behavior catalog.
 - At most six rounds, with shared victory for simultaneous successful captures.
 - Responsive interface, contextual rules, submission feedback, and reconnect recovery.
 - Sites server routes and D1 storage, with short HTTP polling for live updates.
 
-The target duration is approximately 5–10 minutes; captures can end a match sooner. Equal enjoyment at two and eight players is a playtest goal, not an established result.
+The target duration is approximately 5–8 minutes; captures can end a match sooner. Equal enjoyment at two and eight players is a playtest goal, not an established result.
 
 ## Hosting and cost
 
@@ -54,7 +54,7 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 npm start -- --port 8787
 ```
 
-Apply the migration only once to a fresh local database. Open **http://127.0.0.1:8787**. Create a room, then join its code from another browser profile or private window. Tabs in the same profile share one hunter. Every hunter reads the briefing and readies up; the host starts. Real timers are 30-second Intelligence, up to 45-second Planning, and 6-second Resolution.
+Apply the migration only once to a fresh local database. Open **http://127.0.0.1:8787**. Create a room, then join its code from another browser profile or private window. Tabs in the same profile share one hunter. Every hunter presses Ready; the host starts. Each round has one up-to-75-second choice window and a six-second reveal. All locks end the choice window early.
 
 For source editing after database initialization, use `npm run dev -- --port 5173`. Built previews require rebuilding and restarting after edits. D1 data and same-browser guest sessions survive server restarts. No credentials or paid service are required for local play. See [application setup](app/README.md).
 
@@ -62,4 +62,4 @@ Run `npm test` in `app/` for deterministic engine tests. With the server running
 
 ## Current milestone
 
-The complete core loop works locally: create/join, rules/readiness, public chat, private clues, movement, saved drafts, locked simultaneous actions, capture/shared capture, Ghost movement, six-round escape, results, and same-browser recovery. Local D1 is durable and server-authoritative. The local-first request defers hosted compatibility and publication. See [implementation decisions](docs/IMPLEMENTATION.md) and [verification evidence](docs/VERIFICATION.md). No public deployment or human balance acceptance is claimed.
+The complete core loop works locally: create/join, readiness without a checkbox, public chat, private clues/traps/preparation, movement, saved choices, locked simultaneous actions, prepared capture/shared capture, Ghost movement, six-round escape, results, and same-browser recovery. Local D1 is durable and server-authoritative. The local-first request defers hosted compatibility and publication. See [implementation decisions](docs/IMPLEMENTATION.md) and [verification evidence](docs/VERIFICATION.md). No public deployment or human balance acceptance is claimed.

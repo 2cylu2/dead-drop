@@ -1,151 +1,98 @@
-# DEAD DROP — Authoritative MVP Rules
+# DEAD DROP — Authoritative Rules
 
-This document replaces the earlier expanded rules. The user requested a simpler MVP on October 29, 2026. Deferred mechanics are not part of the current game. Do not infer rules from their previous concepts.
+Revision: October 30, 2026. Implements the latest approved revised-prototype recommendation in the project chat. Supersedes the October 29 rules. The design is ready for human testing, not claimed balanced.
 
-## 1. Quick start
+## Quick start
 
-1. Join a room with 2–8 human players. Read the help panel and mark yourself ready.
-2. Each round, read your private clue. You may share it, keep it secret, or bluff in public chat.
-3. Secretly choose a destination: stay or move one edge. Then choose Investigate, Capture, or Wait.
-4. Lock your choice before the timer ends. Everyone moves and resolves together.
-5. Capture wins if the Ghost is at your destination. Simultaneous successful capturers share victory.
-6. If nobody captures, investigations grant stronger clues, then the Ghost moves to a neighboring district with fewer hunters. Use the printed district order to break ties.
-7. After six unsuccessful rounds, the Ghost escapes and nobody wins.
+Join with 2–8 human hunters. Press Ready; the host starts when everyone is connected and ready. Each round, read your private clue, talk or bluff in room chat, and secretly choose a destination and one action. Stay or move one edge. Everyone resolves together.
 
-There are no credits, equipment, auctions, contracts, points, traps, Heat, Tail, or Sabotage. Failed captures do not eliminate players. The computer controls the fugitive, never a substitute human hunter.
+Investigate to prepare a capture and get a stronger clue, or Set Trap to predict where the Ghost will move. Capture requires preparation and spends it, even on a miss. A capture at the Ghost's district wins. Successful capturers in the same resolution share victory. After six unsuccessful rounds the Ghost escapes; nobody wins.
 
-## 2. Map
+No rules acknowledgment checkbox, help-button gate, voluntary Wait, Heat, sabotage, equipment, points, contracts, or hidden behavior catalog. Inline guidance teaches the rules. No bots replace human hunters.
 
-The fixed undirected map is a six-district ring. The printed order is also the Ghost's movement tiebreaker:
+## Map and setup
 
-| Order | District | Neighbors |
-|---|---|---|
-| 1 | The Docks | Old Town, The Cathedral |
-| 2 | Old Town | The Docks, The Market |
-| 3 | The Market | Old Town, Industrial Ward |
-| 4 | Industrial Ward | The Market, The Underground |
-| 5 | The Underground | Industrial Ward, The Cathedral |
-| 6 | The Cathedral | The Underground, The Docks |
+The map is a numbered undirected ring. Neighboring numbers connect, and the last connects to 1. Printed numbers break Ghost movement ties. Any number of hunters can share a district; occupying the Ghost's district never detects or captures it automatically.
 
-A hunter may stay or move to one neighbor every round, regardless of their action. There are no restricted routes. Any number of hunters may share a district. Hunters do not block movement or automatically detect the Ghost by occupying its district.
+- 2–4 hunters: six districts — The Docks, Old Town, The Market, Industrial Ward, The Underground, The Cathedral.
+- 5–8 hunters: twelve districts — the same first six, followed by Central Station, The Gardens, Riverside, The Theatre, The Heights, City Hall.
+- Map size is fixed when the match starts, using the roster size. The twelve-district ring connects Cathedral to Central Station, then through the remaining districts to City Hall and back to Docks.
+- The server independently shuffles hunters and the map's districts and assigns distinct starts. It chooses the Ghost's start uniformly and independently, so overlap is possible.
+- Each hunter starts unprepared, without a trap, and gets exactly one opening clue in round one.
+- Each fresh game gets a fresh random seed and private state. Reconnecting never rerolls anything. Random setups/clues and deterministic paths can legitimately repeat by chance.
 
-## 3. Lobby and setup
+## Rounds and timing
 
-- A room has 2–8 human hunters. New players may join only in the lobby.
-- Every roster member must be connected, have acknowledged the rules panel, and be ready before the host may start. A roster change clears everyone's readiness.
-- The server shuffles hunters and the six districts independently, then assigns hunters cyclically through the shuffled districts. With seven or eight hunters, some share a start.
-- The server chooses the Ghost's starting district uniformly from all six districts, independently of hunters. A hunter may unknowingly start with the Ghost.
-- Each hunter receives exactly one opening clue at the start of round-one Intelligence, not an additional setup clue.
-- The Ghost's movement rule is public and identical in every match. Its location is secret.
-- Starting hunter positions are public. The roster is fixed for that match; reconnecting returns an existing player to their seat.
+Six rounds maximum. Each has a single **Choose your move** window of up to 75 seconds, including reading, discussion, drafting and locking. Every hunter gets one opening clue at its start. There is no separate Intelligence phase or mandatory reading delay. Close early when all hunters lock.
 
-## 4. Round phases
+A continuing match shows **What happened** for six seconds before the next round. Terminal results appear immediately. Chat stays open in the lobby, throughout play, and at results.
 
-There are at most six rounds, with three visible phases:
+Time is authoritative on the server. A request committed at or after the deadline is late. Save and edit a draft, then optionally lock it; locking is final. At timeout use the latest acknowledged valid draft, even unlocked. Without one, the hunter stays and takes no action. No action is a timeout fallback, not a selectable action. Invalid edits do not replace accepted drafts. Other players can see lock status, not secret choices.
 
-| Phase | Duration | What happens |
-|---|---|---|
-| Intelligence | 30 seconds | Each hunter receives one private clue; discuss the evidence. |
-| Planning | Up to 45 seconds | Choose movement and one action secretly; explicitly lock when ready. |
-| Resolution | Six-second explanation when continuing | Reveal choices, resolve actions, and explain the Ghost's movement rule before the next round. |
+On an authorized request, recover at most one overdue phase, giving the next phase its full window from recovery. Do not advance through several unobserved rounds. Idle lobbies/matches expire after 30 minutes; results after 15. Expired rooms cannot revive and abandonment is not escape.
 
-Chat stays open throughout the match. Intelligence always lasts its full window. Planning closes when everyone locks or its deadline is reached. Resolution starts immediately after Planning closes; computation does not wait for players to click a reveal button.
+## Actions and preparation
 
-At a terminal result, show results immediately and keep the final resolution log readable. There is no next-round countdown.
-
-Deadlines use server time. Open clients normally receive changes within one polling interval plus network time. If every browser closes, nobody takes turns in their absence: an elapsed phase resolves on the next authorized request. Its choices still close at the original deadline, and the next phase gets a fresh full window. The game does not skip through several unobserved rounds. A room inactive for 30 minutes is abandoned, not scored as a completed match.
-
-## 5. Planning and actions
-
-A choice consists of one legal destination and one action. There are no player targets or optional item fields.
+Movement is independent of action. Every submitted destination must be the current district or a neighbor.
 
 | Action | Effect |
 |---|---|
-| Investigate | If no capture ends the match, receive one additional private clue about the Ghost's location in this round, before its movement. This is not a local scan; your district does not restrict it. |
-| Capture | Attempt capture in your destination after all hunters move. Succeeds exactly when that district contains the Ghost. A miss has no extra penalty and does not prevent later attempts. |
-| Wait | Take no action after moving. Available voluntarily and as a timeout default. |
+| Investigate | If no capture ends the match, get a two-district clue about this round's Ghost location before movement. Become ready to capture in a later round. Investigation works from any district. |
+| Set Trap | If no capture ends the match, place one private trap in your destination. Replace your previous active trap. |
+| Capture | Requires that you were ready when submitting the choice. Spend readiness at resolution and attempt capture at your destination against the same frozen Ghost location as all other captures. |
 
-Movement and actions remain hidden until resolution. A player may save and edit a draft during Planning, then explicitly lock it. A lock is final. Public submission status may show who has locked, but not their choice.
+Readiness is private, has capacity one, does not expire, and does not stack. A miss consumes it: investigate again or trigger a trap to prepare another attempt. A timeout consumes no readiness. Investigation or trap activation this resolution cannot authorize a capture that was not ready when submitted. A hunter can already be ready while maintaining a trap.
 
-Only acknowledged server drafts count. At deadline, use the last valid acknowledged draft even if it was not locked. If none exists, stay in the current district and Wait. An invalid draft is rejected with a reason; it does not overwrite a previous valid draft. A request committed at or after the authoritative deadline is late, even if it was sent earlier.
+## Traps
 
-## 6. Clues
+Each hunter can maintain one private active trap. Placing/replacing one costs an action. No ammunition inventory exists; after triggering/expiry, placing a fresh trap costs another action.
 
-System clues are always true at the round and observation step printed on the clue. Player chat is unverified and may contain lies. Never present a player's message as authenticated evidence.
+A new trap is armed before that round's Ghost movement and lasts for the next two Ghost movements. It triggers only when the Ghost enters its district, not when placed on a Ghost already there. On each nonterminal Ghost movement:
 
-The MVP has exactly two clue templates:
+1. Move the Ghost once.
+2. Every trap at its destination triggers, including overlapping traps owned by different hunters.
+3. Privately give each owner an exact arrival report and capture readiness, then remove the triggered trap.
+4. For remaining traps, count down that movement; expire a trap after its second missed movement.
 
-- **Intelligence:** "In round R, before actions, the Ghost was not in A or B." A and B are two distinct districts other than the actual Ghost district, sampled uniformly from eligible pairs. Four districts remain possible from this clue alone.
-- **Investigate:** "In round R, before the Ghost moved, it was in A or B." This pair contains the actual Ghost district and one other district. Choose the other district uniformly from the three alternatives not excluded by this hunter's Intelligence clue for this round. This narrows that round's four possibilities to two before considering older evidence.
+Reports are true after movement at the end of the stamped round, and describe the Ghost's location for the upcoming round before it moves again. They do not guarantee it stays there in later rounds. Owners must still reach the district and select Capture. Other hunters may capture independently if prepared. Reports, trap locations, remaining lifetimes and readiness are never broadcast.
 
-Display district names within a clue in printed map order; their ordering must not identify the actual district. The Ghost stays in one location throughout Intelligence, Planning, and action resolution, so both clues refer to the same location within a round.
+No Ghost movement occurs after capture or round-six escape, so no trap triggers then. A last-round trap has no future movement to catch; the interface must warn about this. Expiry/replacement are privately understandable. Rival hunters cannot detect, remove or sabotage traps.
 
-Generate at most one clue of each type per hunter per round. Duplicate requests never grant another clue. Different hunters can receive overlapping or identical clues; do not imply that all clues are unique or independent. Use server-side random selection and persist its results.
+## Clues and visibility
 
-Keep earlier clues in a private notebook with their round and observation step. They remain historical facts after movement, not assertions about the new location. Because hunter positions and the movement rule are public, players can use old evidence to reason about later positions. The game may offer manual notebook markers, but must not label uncertain deductions as confirmed facts.
+Clues are truthful at their printed round and observation step. Chat is an unverified player claim and may be a lie. Keep those visually and verbally distinct.
 
-## 7. Exact resolution order
+- **Opening clue:** uniformly sample half the map's districts excluding the Ghost (3 of 6, or 6 of 12). The clue rules those districts out before actions in its round.
+- **Investigation:** a pair containing the actual Ghost and one uniformly sampled alternative not excluded by that hunter's opening clue. Names appear in printed map order, never truth-first. Refers to the same pre-movement location as that round's opening clue.
+- **Trap report:** the exact arrival district after the stamped round's Ghost movement.
 
-1. Close Planning and freeze every accepted choice plus the Ghost's current district.
-2. Move all hunters simultaneously to their accepted destinations. Reveal all hunter destinations and action types publicly.
-3. Evaluate all Capture actions against the same frozen Ghost district.
-4. If any succeed, all successful capturers share victory, reveal the Ghost, and end immediately. Investigations and Ghost Movement do not occur.
-5. Otherwise, publicly announce all capture misses and grant each Investigate its private clue.
-6. If this was round six, reveal the Ghost and end with escape and no hunter winner. Do not move it again.
-7. Otherwise, move the Ghost once using section 8. Announce that it moved, without revealing the destination.
-8. Keep the six-second Resolution explanation visible, then begin the next Intelligence phase and grant its clue.
+Persist one opening clue and at most one investigation per hunter/round, and one report per triggered trap. Retries never reroll or duplicate evidence. Different hunters' clues may overlap. Retain old evidence as historical facts, never label them current facts or inferred certainty.
 
-Do not process captures by request arrival order. A hunter who Waits or Investigates cannot share capture victory merely by occupying the correct district. Capture misses prove absence at step 3 only; the Ghost can enter one of those districts afterward.
+Public: names, host, connection/readiness-to-start status, current hunter positions, phase/deadline, locks, revealed actions, misses, chat, events and terminal outcome. Private: notebook, draft/lock details, capture readiness, active trap and private trap updates. Server-secret during play: Ghost location/path, random state, credentials, other players' private data. Expose only allowlisted player views. At results reveal Ghost path, but never others' notebooks, trap reports or preparation state.
 
-## 8. Ghost movement
+## Exact resolution order
 
-The Ghost always moves exactly one normal edge after a nonterminal round. It cannot stay, jump, or move more than once.
+1. Freeze all accepted choices, readiness and Ghost location; fill absent choices with stay/no action.
+2. Move all hunters simultaneously. Publicly reveal all movement and action types, including taking no action.
+3. Spend preparation for all Capture actions. Evaluate every Capture against the same frozen Ghost district.
+4. On success, all successful capturers share victory and the match ends immediately. No investigations, new traps or Ghost movement occur.
+5. Otherwise announce misses, issue investigations and grant their readiness, then place/replace chosen traps.
+6. After round six, reveal the Ghost/path and end with escape and no winner; do not move or activate traps.
+7. Otherwise move the Ghost, trigger/age traps as above, and show the six-second explanation.
+8. Start the next round with its opening clues, empty choices and a fresh 75-second window. Carry forward readiness and surviving traps.
 
-Among its two neighboring districts, select the district containing fewer hunters after this round's hunter movement. If equal, select the neighbor with the lower printed order from section 2. Count every roster hunter, including disconnected hunters who remained in the match. Hunter actions do not affect the count.
+## Ghost movement
 
-Example: the Ghost is in Old Town. Its neighbors are The Docks (1) and The Market (3). With one hunter at The Docks and none at The Market, it moves to The Market. With equal counts, it moves to The Docks.
+One public rule: after unsuccessful nonterminal resolution, move exactly one edge to the neighboring district with fewer hunters after their movement. Ties choose the lower printed district number. Count disconnected roster hunters too. Never stay, jump or reroll a tie. Actions/traps do not affect the count. No hidden pattern or Heat.
 
-No hidden personality, Heat threshold, movement deck, or random movement tiebreaker exists. The location is hidden; the rule is not.
+## Lobby, membership and recovery
 
-## 9. Victory and results
+New seats only in the lobby. Names are distinct after trimming/case folding, with 1–24 visible characters. A roster change clears everyone's ready status. Host start requires 2–8 connected, ready members, without a rules checkbox.
 
-- One successful capturer wins alone.
-- Multiple successful capturers in the same resolution share victory equally.
-- After six rounds with no capture, the Ghost escapes and nobody wins.
-- There are no Bounty Points, rankings, secondary objectives, or credit tiebreakers.
-- Reveal the Ghost's actual round-by-round path at results so clues and movement can be checked. Each player keeps their own notebook; other players' private clues are not automatically published.
-- An abandoned room has no winner and must be labeled abandoned, not escaped.
+Disconnecting never removes a hunter from an active match. Retain acknowledged choices, notebook, trap and capture readiness. Same-browser sessions reclaim the same seat after reload/restart; a name or room code alone never grants private access. Multiple tabs share one seat and draft revisions; stale edits cannot overwrite newer edits or locks. Active leave marks disconnected but retains the seat. Lobby leave removes the seat and clears readiness. Transfer absent-host controls to earliest-joined connected hunter; rounds never need a host.
 
-## 10. Visibility
+Chat is plain text, 1–300 visible characters, at most five messages/ten seconds/member. All client commands require authorization, validation, phase checks and idempotency. Bound public logs/chat to 100 entries each. A new match creates a fresh lobby; each participant joins and readies again. No private state carries over.
 
-| Public to room members | Private to the owner | Server-secret during play |
-|---|---|---|
-| Names, host, readiness, connection status | Clue notebook | Ghost location and unrevealed path |
-| Current hunter positions | Draft and locked choice before reveal | Random state and unissued clues |
-| Round, phase, deadline, lock status | Guest session credential | Other members' private data |
-| Revealed destinations/actions, capture misses, results | Personal request acknowledgments | Authorization and storage internals |
-| Public chat and event log | | |
+## Balance and acceptance
 
-Only reveal the Ghost through terminal results. Public rules and public hunter positions do not authorize the server to send the hidden location. Knowing a room code permits attempting to join a lobby, not reading another player's notebook or issuing host commands.
-
-## 11. Disconnections and room lifecycle
-
-- Brief disconnects do not forfeit a player. Retain their acknowledged draft/lock; otherwise use the ordinary timeout fallback.
-- A disconnected hunter remains on the map, remains eligible for their committed capture, and may reconnect to the same seat. Do not substitute a bot.
-- If a host leaves or is marked disconnected, transfer host controls to the earliest-joined connected hunter. Active rounds never require host intervention. If nobody is connected, choose the earliest-joined connected hunter when someone returns.
-- A new browser without the original valid session cannot reclaim a seat merely by entering its display name. MVP recovery is same-browser session recovery; cross-device account recovery is deferred.
-- Multiple tabs for one session share the same draft/lock. There is still only one choice per seat; acknowledged writes serialize, and no tab may overwrite a lock.
-- Explicitly leaving a lobby removes the seat and clears readiness. Leaving an active match disconnects the seat without removing it from the game.
-- Idle lobbies and active matches expire after 30 minutes without an authorized member request. Finished results expire after 15 minutes without an authorized member request. Expired rooms cannot be revived.
-- Cleanup may happen on later requests; expiry is enforced even before physical deletion.
-- A rematch creates a fresh lobby and match identity. Every participant must join and ready again; no private state carries over.
-
-## 12. Communication
-
-Public room chat supports remote players without external voice software. Alliances and promises are non-binding. No private messages or resource transfers exist.
-
-Names are 1–24 visible characters and must be distinct within the room after trimming and case folding. Chat messages contain 1–300 visible characters. Treat both as plain text. Limit chat to five messages per ten seconds per member. Reject invalid content with a useful message rather than silently dropping it.
-
-## 13. Balance status
-
-These are complete MVP rules, not a claim of proven balance. The same rules apply at all supported player counts. Human acceptance must establish that two-player deduction remains enjoyable and eight-player district coverage does not routinely bypass it. Changes after observing those tests require an explicit rule revision, not undocumented engine exceptions.
+Target roughly five to eight minutes, shorter with early locks/capture. Larger maps remove guaranteed whole-board coverage by eight hunters but do not prove balance. Human 2-, 3–4- and 8-player games must test investigation versus guessing, trap utility, pacing, sharing, accessibility and enjoyment. Hosted compatibility, public deployment and human acceptance remain separate gates.
