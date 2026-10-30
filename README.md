@@ -1,41 +1,66 @@
 # DEAD DROP
 
-**Find the fugitive. Decide who to trust. Make the capture.**
+**A multiplayer game of deduction, bluffing, and pursuit.**
 
-DEAD DROP is a browser-based deduction game for **2–8 players**. Players follow private clues through a city at night, predict the Ghost’s next move, and compete to capture it within six rounds. Players can share evidence, coordinate an interception, or mislead a rival in public chat.
+The Ghost is a fugitive hiding somewhere in the city. Follow your private clues, outsmart your rivals, and be the first to capture them. Play with **2–8 friends** in your browsers, with up to six rounds per match.
 
 ## How to play
 
-1. Create a room, invite friends, and get ready.
-2. Each round, read your private clue. Stay or move to a connected district, then secretly choose an action:
-   - **Investigate:** get a two-district clue and prepare a capture.
-   - **Set Trap:** watch a district for two Ghost moves. A trigger reveals its exact arrival location, without preparing a capture.
-   - **Capture:** spend preparation earned through Investigate to catch the Ghost at your destination.
-3. Everyone’s choices resolve together. If nobody captures, the Ghost moves toward fewer players; ties use the lower district number.
+Create a room, share its invite link or room code, and press Ready. The host starts once everyone is connected and ready.
 
-Successful capturers in the same round share victory. If the Ghost escapes after round six, nobody wins. Rounds last up to 75 seconds and close early when everyone locks their choices.
+Each round, read your private clue, choose to stay or move to a connected district, and select one action:
+
+- **Investigate:** receive a clue naming two possible districts and prepare one capture attempt for a later round. Investigation works from any district.
+- **Set Trap:** watch your chosen district for the next two Ghost moves. If the Ghost enters, you receive its exact arrival location. Traps do not restrain the Ghost or prepare a capture; you can have one active trap at a time.
+- **Capture:** use your preparation to attempt a capture in your chosen district. A miss means you must investigate again before another attempt.
+
+Choices stay secret until they resolve together. Each round lasts up to 75 seconds and ends early when everyone locks in. Without a locked choice, your last saved choice counts at the deadline; without a saved choice, you stay and take no action.
+
+The first successful capture ends the game. Players who capture the Ghost in the same round share victory. If nobody captures them within six rounds, everyone loses. The city has six districts for 2–4 players and twelve for 5–8.
 
 ## What makes it different
 
-**The evidence is reliable; the people are not.** Clues are truthful and stamped with their observation round, while players can lie about what they know. The Ghost’s movement rule is public, so old evidence remains useful: players can predict its route and influence it through their own positions. Preparation and private traps make a capture something to plan for, rather than repeat without consequence.
+Clues are truthful; claims in chat may not be. Share evidence, keep it secret, or mislead your rivals. The Ghost moves one step between continuing rounds toward the neighboring district with fewer players, choosing the lower district number on a tie. That public rule lets players predict its route and influence it through their positions.
 
-The city expands from six districts for 2–4 players to twelve for 5–8. Each new match randomizes the setup and clues; reconnecting preserves the existing game.
+The prototype includes independent networked rooms, simultaneous server-authoritative actions, private notebooks and traps, in-room chat, same-browser reconnection, and randomized match setups. Its noir city, responsive interface, reduced-motion support, and adjustable ambient audio support play on desktop and mobile. Sound is enabled by default; browsers may require an interaction before playback.
 
-## Built for the judging criteria
+## Run locally
 
-| Criterion | Implemented evidence |
-|---|---|
-| **Execution** | Real networked rooms, server-authoritative actions, durable local D1 storage, private player views, simultaneous resolution, and same-browser recovery. |
-| **Creativity** | A predictable fugitive whose route responds to player positions, combined with private evidence, traps, and competitive information sharing. |
-| **Usefulness / Value** | A short social game with in-game chat, no player elimination, and shared wins for simultaneous captures. |
-| **Polish & Thoughtfulness** | An illustrated noir city, private paper notebook, responsive layout, contextual instructions, reduced-motion support, and ambient music with mute and volume controls. |
+Requires **Node.js 22.13 or newer** and npm. From the repository root:
 
-## Try it locally
+```sh
+cd app
+npm ci
+npm run build
+```
 
-See [setup and run instructions](app/README.md). The application uses TypeScript, React/Vinext, request-scoped Worker routes, and D1. No AI API or external game backend is required.
+On a **fresh local database only**, apply the initial migration:
 
-**Verified locally:** 22 rules tests, complete two- and eight-session HTTP matches, room isolation and concurrency checks, and recovery across a server restart. Browser checks cover both map sizes and the capture flow. See [verification notes](docs/VERIFICATION.md).
+```sh
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_talented_roulette.sql
+```
 
-**Still to validate:** human balance and unassisted-learning tests, broader accessibility review, and public hosting/external-network acceptance. The prototype runs locally; no public deployment is claimed.
+Then start the game:
 
-[Game rules](docs/GAME_RULES.md) · [Technical design](docs/TECHNICAL_DESIGN.md) · [Deployment plan](docs/DEPLOYMENT.md)
+```sh
+npm start -- --port 8787
+```
+
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787). Rebuild and restart after source changes. No API key is needed. Keep `app/.wrangler/state` to retain local rooms and sessions; do not replay the initial migration on an existing database.
+
+The app uses TypeScript, React/Vinext, Worker routes, and D1. Local addresses are only accessible on your computer. Public multiplayer requires hosting the complete application and database; a public Sites deployment has not been verified.
+
+## Checks and project status
+
+From `app/`:
+
+```sh
+npm test                # 22 rules tests and 9 audio lifecycle tests
+npx tsc --noEmit
+npm run build
+npm run test:http      # requires the server running on port 8787
+```
+
+Local verification covers two- and eight-client matches, private information, independent rooms, concurrent actions, and reconnection. Human balance tests, broader accessibility review, and public deployment remain outstanding. See [verification notes](docs/VERIFICATION.md) for the checks actually performed.
+
+[Application setup details](app/README.md) · [Game rules](docs/GAME_RULES.md) · [Deployment plan](docs/DEPLOYMENT.md)
