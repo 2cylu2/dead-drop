@@ -1,65 +1,41 @@
 # DEAD DROP
 
-A live multiplayer deduction and bluffing game for 2–8 human players.
+**Find the fugitive. Decide who to trust. Make the capture.**
 
-Find the Ghost in a six- or twelve-district city. Read private clues, talk or bluff in public chat, and secretly choose where to move and whether to investigate, set a trap, or use a prepared capture. Everyone acts together. Successful capturers win; if the Ghost escapes after six rounds, nobody wins.
+DEAD DROP is a browser-based deduction and bluffing game for **2–8 players**. Hunters follow private clues through a city at night, predict the Ghost’s next move, and compete to capture it within six rounds. Players can share evidence, coordinate an interception, or mislead a rival in public chat.
 
-## Acceptance criterion
+## How to play
 
-> Design and build a live multiplayer game at a public link, with rules a new player can pick up without you explaining them.
+1. Create a room, invite friends, and get ready.
+2. Each round, read your private clue. Stay or move to a connected district, then secretly choose an action:
+   - **Investigate:** get a two-district clue and prepare a capture.
+   - **Set Trap:** watch a district for two Ghost moves. A sighting reveals its arrival and prepares a capture.
+   - **Capture:** spend your preparation to catch the Ghost at your destination.
+3. Everyone’s choices resolve together. If nobody captures, the Ghost moves toward fewer hunters; ties use the lower district number.
 
-The first release must be a complete playable game, including networking, private information, reconnection, readable rules, and externally verified public deployment. A polished homepage is not sufficient.
+Successful capturers in the same round share victory. If the Ghost escapes after round six, nobody wins. Rounds last up to 75 seconds and close early when everyone locks their choices.
 
-## MVP scope
+## What makes it different
 
-- Multiple independent rooms, each with 2–8 human players.
-- Six districts for 2–4 hunters, twelve for 5–8; move to a neighbor or stay.
-- Truthful, timestamped private clues and public chat where players may bluff.
-- Simultaneous Investigate, Set Trap, or prepared Capture decisions.
-- One public Ghost movement rule; no hidden behavior catalog.
-- At most six rounds, with shared victory for simultaneous successful captures.
-- Responsive interface, contextual rules, submission feedback, and reconnect recovery.
-- Sites server routes and D1 storage, with short HTTP polling for live updates.
+**The evidence is reliable; the people are not.** Clues are truthful and stamped with their observation round, while players can bluff about what they know. The Ghost’s movement rule is public, so old evidence remains useful: hunters can predict its route and influence it through their own positions. Preparation and private traps make a capture something to plan for, rather than repeat without consequence.
 
-The target duration is approximately 5–8 minutes; captures can end a match sooner. Equal enjoyment at two and eight players is a playtest goal, not an established result.
+The city expands from six districts for 2–4 hunters to twelve for 5–8. Each new match randomizes the setup and clues; reconnecting preserves the existing game.
 
-## Hosting and cost
+## Built for the judging criteria
 
-Use the platform-provided Sites address, no custom domain, and no external backend or AI API. D1 is required for trusted durable multiplayer state; browser storage cannot replace it.
+| Criterion | Implemented evidence |
+|---|---|
+| **Execution** | Real networked rooms, server-authoritative actions, durable local D1 storage, private player views, simultaneous resolution, and same-browser recovery. |
+| **Creativity** | A predictable fugitive whose route responds to hunter positions, combined with private evidence, traps, and competitive information sharing. |
+| **Usefulness / Value** | A short social game with in-game chat, no player elimination, and shared wins for simultaneous captures. |
+| **Polish & Thoughtfulness** | An illustrated noir city, private paper notebook, responsive layout, contextual instructions, reduced-motion support, and ambient music with mute and volume controls. |
 
-As checked October 29, 2026, [official Sites documentation](https://learn.chatgpt.com/docs/sites) states that hosting is free through December 31, 2026. From January 1, 2027, metering and plan allowances apply. Creation requires eligible account/workspace access. This is a no-additional-hosting-cost target under the current offer, not a promise of a free ChatGPT subscription or permanently free hosting. See [deployment requirements](docs/DEPLOYMENT.md) for gates and cost controls.
+## Try it locally
 
-## Read before development
+See [setup and run instructions](app/README.md). The application uses TypeScript, React/Vinext, request-scoped Worker routes, and D1. No AI API or external game backend is required.
 
-1. [AGENTS.md](AGENTS.md) — agent workflow and acceptance requirements.
-2. [Game design](docs/GAME_DESIGN.md) — experience and scope.
-3. [Game rules](docs/GAME_RULES.md) — authoritative MVP gameplay.
-4. [Technical design](docs/TECHNICAL_DESIGN.md) — server authority, D1 concurrency, and polling.
-5. [Deployment](docs/DEPLOYMENT.md) — Sites compatibility, cost, and publishing gates.
-6. [Acceptance plan](docs/ACCEPTANCE.md) — milestones and required evidence.
+**Verified locally:** 20 rules tests, complete two- and eight-session HTTP matches, room isolation and concurrency checks, and recovery across a server restart. Browser checks cover both map sizes and the capture flow. See [verification notes](docs/VERIFICATION.md).
 
-## Development sequence
+**Still to validate:** human balance and unassisted-learning tests, broader accessibility review, and public hosting/external-network acceptance. The prototype runs locally; no public deployment is claimed.
 
-Prove Sites server routes, D1 conditional writes, guest sessions, and two independent browser clients before building gameplay. Then implement the pure game engine, complete the interface, and run human and external deployment acceptance tests. Do not infer hosting compatibility from documentation alone.
-
-## Local setup
-
-The playable application lives in `app/`. Node.js 22.13 or newer is required.
-
-```sh
-cd app
-npm ci
-npm run build
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_talented_roulette.sql
-npm start -- --port 8787
-```
-
-Apply the migration only once to a fresh local database. Open **http://127.0.0.1:8787**. Create a room, then join its code from another browser profile or private window. Tabs in the same profile share one hunter. Every hunter presses Ready; the host starts. Each round has one up-to-75-second choice window and a six-second reveal. All locks end the choice window early.
-
-For source editing after database initialization, use `npm run dev -- --port 5173`. Built previews require rebuilding and restarting after edits. D1 data and same-browser guest sessions survive server restarts. No credentials or paid service are required for local play. See [application setup](app/README.md).
-
-Run `npm test` in `app/` for deterministic engine tests. With the server running at port 8787, `npm run test:http` checks independent networked clients, concurrency, authorization, private views, and match resolution. Automated clients test infrastructure; human gameplay acceptance remains outstanding.
-
-## Current milestone
-
-The complete core loop works locally: create/join, readiness without a checkbox, public chat, private clues/traps/preparation, movement, saved choices, locked simultaneous actions, prepared capture/shared capture, Ghost movement, six-round escape, results, and same-browser recovery. Local D1 is durable and server-authoritative. The local-first request defers hosted compatibility and publication. See [implementation decisions](docs/IMPLEMENTATION.md) and [verification evidence](docs/VERIFICATION.md). No public deployment or human balance acceptance is claimed.
+[Game rules](docs/GAME_RULES.md) · [Technical design](docs/TECHNICAL_DESIGN.md) · [Deployment plan](docs/DEPLOYMENT.md)

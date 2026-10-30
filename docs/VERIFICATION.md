@@ -45,3 +45,14 @@ Verified in this pass:
 - Inspected the loaded reduced-motion media rule: animation/transition/smooth-scroll are disabled, including hover transforms. An OS-level preference change and broader assistive-technology review were not performed.
 
 Human enjoyment/balance, external-network testing, hosted compatibility/public deployment, and wider accessibility/audio-device review remain unverified. No new deployment or capacity claim is implied.
+
+# Ambient audio and concise copy — October 30, 2026
+
+- `npm test`: 29 passes (20 existing gameplay tests and nine new audio lifecycle tests). Audio checks cover default enabled startup, blocked autoplay followed by gesture resume, mute during a pending resume, independent music/cue controls, hidden-tab pause, zero volume, bounded live voices/schedulers and cleanup. Tests use an injected audio context/clock; they do not claim device-level audio quality.
+- `npx tsc --noEmit` and `npm run build`: pass.
+- `node tests/http.mjs`: complete two- and eight-client matches captured in round two; room isolation, privacy, simultaneous actions, authorization and duplicate-request checks pass after the copy changes.
+- Browser: initial default was Sound ready while autoplay was blocked; the first interaction changed it to Sound on without a separate enable step. Verified master mute, persisted mute after reload, independent Background music checkbox, zero volume and restoration to 30% with music enabled. No browser/OS autoplay settings were weakened.
+- Reviewed UI text, action descriptions, clues, notifications, public/private logs and error messages. Removed browser-profile/testing instructions from the player interface. Historical clue timing, capture prerequisites, trap timing and timeout behavior remain explicit. Root README now addresses hackathon judges, with accurate implementation and verification status; technical setup stays in app/README.md.
+- Gameplay conditions, map topology, phase durations, win conditions and private-view permissions are unchanged. Engine/route edits update player-facing messages; expired-room wording does not disclose result details to nonmembers.
+
+The final ambient score is original synthesized music with no external asset/service. Playback is attempted automatically, then resumed on a permitted user interaction if the browser blocks autoplay. Saved mute/music/volume preferences override defaults. Human listening across devices, broader accessibility review, human balance acceptance and public deployment remain outstanding.

@@ -28,4 +28,6 @@ The prefers-reduced-motion media query disables animation, transitions and smoot
 
 ## Audio
 
-Optional short Web Audio cues, generated locally: save, lock, movement, trap, capture and escape. No ambient loop or background music. Every page load starts muted; only an explicit Enable sound gesture creates/resumes the context. Volume is remembered separately. Mute suspends audio; hidden tabs produce no cues. Unsupported audio cannot prevent gameplay and receives a readable explanation. No audio conveys secret information or replaces visual/text feedback.
+Sound and an original, low-volume ambient score are enabled by default for new visitors. The 32-second harmonic progression uses warm filtered pads, a sparse bass line and soft melody notes, synthesized locally without downloads. Save/lock/movement/trap/capture/escape cues remain separate from the music bus. Players can mute all audio, disable only music, or adjust volume; preferences are remembered.
+
+Attempt playback on load where the browser permits. If autoplay is blocked, resume the same context on the first pointer or keyboard interaction. Show Sound ready until playback actually starts; do not bypass browser policies or claim sound is playing while suspended. Hidden tabs pause and cancel scheduled voices; returning resumes only when enabled. Mute/zero volume, pending resume, repeat starts and cleanup cannot restart an unwanted loop. Audio failures never interrupt gameplay. No audio reveals secret information or replaces visual feedback.
