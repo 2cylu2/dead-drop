@@ -17,3 +17,7 @@ Implementation clarifications recorded before coding: half-map excludes exactly 
 ## Audio and copy update — October 30
 
 Sound/music now default enabled for a visitor without a saved preference. An original, locally synthesized ambient score replaces the prior cue-only policy. Browser autoplay restrictions are respected: attempt on load, resume the same context after interaction, and display the actual playback state. Saved mute/music/volume settings are honored, hidden tabs pause, and cleanup cancels scheduled voices and timers. No new backend, media service or dependency. Text updates preserve every gameplay condition; expired-room detail remains limited to authenticated members. Root README is the judge-facing overview; setup remains in app/README.md.
+
+## Approved capture clarification — October 30
+
+New rooms use rulesVersion=3. Only Investigate grants capture readiness; trap triggers give an exact private arrival report and leave readiness unchanged. Traps remain entry-only surveillance, with one active trap per player, two movement checks, and no previous-investigation placement requirement. No immobilization, equipment, map, timing, or architecture changes. Existing version-2 rooms require a fresh room rather than mixing rules. Audio remains unchanged.

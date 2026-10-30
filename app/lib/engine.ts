@@ -1,3 +1,4 @@
+export const RULES_VERSION = 3;
 export const DISTRICTS = [
   'The Docks', 'Old Town', 'The Market', 'Industrial Ward', 'The Underground', 'The Cathedral',
   'Central Station', 'The Gardens', 'Riverside', 'The Theatre', 'The Heights', 'City Hall',
@@ -62,8 +63,8 @@ export function beginRound(room: Room, now: number) {
 }
 export function start(room: Room, now: number) {
   demand(room.phase === 'Lobby', 'This game has already started.');
-  demand(room.players.length >= 2 && room.players.length <= 8, 'You need 2–8 hunters to start.');
-  demand(room.players.every(p => p.ready && now - p.seen < 30000), 'Wait until every hunter is connected and ready.');
+  demand(room.players.length >= 2 && room.players.length <= 8, 'You need 2–8 players to start.');
+  demand(room.players.every(p => p.ready && now - p.seen < 30000), 'Wait until every player is connected and ready.');
   room.size = mapSize(room.players.length);
   const order = shuffle(room, room.players.map((_, i) => i));
   const districts = shuffle(room, Array.from({ length: room.size }, (_, i) => i));
@@ -83,8 +84,7 @@ function moveGhost(room: Room) {
     if (!player.trap) continue;
     if (player.trap.district === room.ghost) {
       player.clues.push({ round: room.round, type: 'Trap', districts: [room.ghost] });
-      player.prepared = true;
-      trapUpdate(room, player, `Your trap spotted the Ghost at ${DISTRICTS[room.ghost]}. Capture is ready for next round.`);
+      trapUpdate(room, player, `Trap triggered at ${DISTRICTS[room.ghost]}. The Ghost entered this district.`);
       player.trap = null;
     } else {
       player.trap.remaining--;
@@ -103,7 +103,7 @@ export function resolve(room: Room, now: number) {
     const action = player.choice.action === 'None' ? 'No action' : player.choice.action;
     log(room, `${player.name} → ${DISTRICTS[player.position]} · ${action}`);
     if (player.choice.action === 'Capture') {
-      demand(player.prepared, 'Investigate or trigger a trap before trying a capture.');
+      demand(player.prepared, 'Investigate before attempting a capture.');
       player.prepared = false;
     }
   }
@@ -115,7 +115,7 @@ export function resolve(room: Room, now: number) {
     return;
   }
   for (const player of room.players) {
-    if (player.choice!.action === 'Capture') log(room, `${player.name} missed at ${DISTRICTS[player.position]}. Prepare again before another capture.`);
+    if (player.choice!.action === 'Capture') log(room, `${player.name} missed at ${DISTRICTS[player.position]}. Investigate before attempting another capture.`);
     if (player.choice!.action === 'Investigate') {
       clue(room, player, 'Investigation'); player.prepared = true;
     }
@@ -146,7 +146,7 @@ export function choose(room: Room, player: Player, input: { destination: number;
   demand(input.revision === (player.choice?.revision ?? 0), 'Your choice changed in another tab. Check the saved choice before editing.');
   demand(Number.isInteger(input.destination) && (input.destination === player.position || neighbors(player.position, room.size).includes(input.destination)), 'Stay here or choose a connected district. You can move one step per round.');
   demand(['Investigate', 'Set Trap', 'Capture'].includes(input.action), 'Choose Investigate, Set Trap, or Capture.');
-  if (input.action === 'Capture') demand(player.prepared, 'You’re not ready to capture. Investigate or trigger a trap first.');
+  if (input.action === 'Capture') demand(player.prepared, 'You’re not ready to capture. Investigate first.');
   player.choice = { destination: input.destination, action: input.action as Action, revision: (player.choice?.revision ?? 0) + 1, locked: lock };
   if (room.players.every(p => p.choice?.locked)) resolve(room, now);
 }

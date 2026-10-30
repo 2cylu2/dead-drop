@@ -56,3 +56,15 @@ Human enjoyment/balance, external-network testing, hosted compatibility/public d
 - Gameplay conditions, map topology, phase durations, win conditions and private-view permissions are unchanged. Engine/route edits update player-facing messages; expired-room wording does not disclose result details to nonmembers.
 
 The final ambient score is original synthesized music with no external asset/service. Playback is attempted automatically, then resumed on a permitted user interaction if the browser blocks autoplay. Saved mute/music/volume preferences override defaults. Human listening across devices, broader accessibility review, human balance acceptance and public deployment remain outstanding.
+
+# Investigation-only capture preparation — October 30, 2026
+
+Approved rulesVersion=3: Investigate alone grants capture preparation. Traps report exact arrivals without preparing or restraining the Ghost; placement remains unrestricted by earlier investigations. Audio files and audio implementation are unchanged.
+
+- `cd app && npm test`: 31 passes (22 rules tests and nine unchanged audio lifecycle tests). Updated overlapping-trap coverage proves preparation is preserved for a prepared owner and not granted to an unprepared owner. New cases cover a missed capture followed by a trigger (no preparation refund), later investigation restoring eligibility, and traps at uninvestigated destinations on both map sizes.
+- `cd app && npx tsc --noEmit`, `npm run build`, and `git diff --check`: passed.
+- `TEST_URL=http://127.0.0.1:8788 node tests/http.mjs`: independent two- and eight-session matches both reached Capture in round two. Authorization, room capacity, independent rooms, private state, revisions, simultaneous actions, duplicate requests and same-session recovery checks passed. The two-player trap-only participant remained unprepared.
+- Browser checks on port 8788: new-player lobby wording, prominent selectable room code, copy-link success feedback, and same-seat recovery after the final server restart. Narrow-layout inspection found no horizontal overflow at the observed 278 CSS-pixel viewport; the code remained legible. Restored the viewport override after testing.
+- Updated action descriptions, capture prerequisites, trap notifications, historical clue text, public terminology, metadata, README and current rules. Removed repeated brand taglines and the duplicate lobby header invitation controls. Invite links still use the current origin and room code; public Sites access/backend compatibility remains unverified.
+
+Human balance/unassisted-learning tests and public deployment/external-network acceptance remain outstanding. No balance, public hosting, or real-human eight-player acceptance result is claimed.

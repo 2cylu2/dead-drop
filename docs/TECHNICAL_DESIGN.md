@@ -115,4 +115,8 @@ Document actual install, local D1 migrations, test, build, preview, and publishi
 
 ## October 30 rules compatibility
 
-GAME_RULES.md supersedes old phase/action details. New rooms use rulesVersion=2; legacy snapshots are not upgraded in place or resolved with new mechanics. One 75-second Planning window and six-second Resolution replace the separate Intelligence window. Public views exclude other members’ preparation, traps, trap updates and reports. No schema migration is needed for fields stored in the room snapshot JSON. Session and room persistence, conditional writes, deadline guards and hosting gates remain unchanged.
+GAME_RULES.md supersedes old phase/action details. New rooms use rulesVersion=3; legacy snapshots are not upgraded in place or resolved with new mechanics. One 75-second Planning window and six-second Resolution replace the separate Intelligence window. Public views exclude other members’ preparation, traps, trap updates and reports. No schema migration is needed for fields stored in the room snapshot JSON. Session and room persistence, conditional writes, deadline guards and hosting gates remain unchanged.
+
+## Approved capture clarification — October 30
+
+New rooms use rulesVersion=3. Only Investigate grants capture readiness; trap triggers give an exact private arrival report and leave readiness unchanged. Traps remain entry-only surveillance, with one active trap per player, two movement checks, and no previous-investigation placement requirement. No immobilization, equipment, map, timing, or architecture changes. Existing version-2 rooms require a fresh room rather than mixing rules. Audio remains unchanged.

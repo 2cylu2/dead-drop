@@ -42,7 +42,7 @@ for(const n of [2,8]){
   const guests=Array.from({length:n===8?8:1},()=>client());const joins=await Promise.allSettled(guests.map((c,i)=>c.call('join',{code,name:`Hunter ${n}-${i}`})));assert.equal(joins.filter(r=>r.status==='fulfilled').length,n-1);
   const crew=[host,...guests.filter(c=>c.room)];await host.call('sync');await crew[1].call('start',{},false);await host.call('start',{},false);
   await Promise.all(crew.map(c=>c.call('ready',{ready:true})));await host.call('start');await Promise.all(crew.map(c=>c.call('sync')));
-  assert.equal(host.room.phase,'Planning');assert.equal(host.room.size,n===2?6:12);assert(host.room.deadline-host.room.serverTime>70000);assert.equal(host.room.notebook.length,1);assert.equal(host.room.notebook[0].districts.length,host.room.size/2);
+  assert.equal(host.room.rulesVersion,3);assert.equal(host.room.phase,'Planning');assert.equal(host.room.size,n===2?6:12);assert(host.room.deadline-host.room.serverTime>70000);assert.equal(host.room.notebook.length,1);assert.equal(host.room.notebook[0].districts.length,host.room.size/2);
   assert.equal(new Set(host.room.players.map(p=>p.position)).size,n);
   for(const c of crew){assert.equal(c.room.prepared,false);assert(!('ghost'in c.room));assert(!('path'in c.room));assert(!JSON.stringify(c.room).includes('session'));assert(c.room.players.every(p=>!('prepared'in p)&&!('trap'in p)&&!('clues'in p)));}
   await host.call('draft',{destination:me(host).position,action:'Capture',revision:0},false);await host.call('draft',{destination:me(host).position,action:'Wait',revision:0},false);
@@ -52,7 +52,7 @@ for(const n of [2,8]){
   await host.call('lock',{destination,action:'Set Trap',revision:1,requestId},false);await host.call('draft',{destination,action:'Investigate',revision:2},false);
   await Promise.all(crew.slice(1).map(c=>c.call('lock',{destination:me(c).position,action:n===2?'Set Trap':'Investigate',revision:0})));await Promise.all(crew.map(c=>c.call('sync')));
   assert.equal(host.room.phase,'Resolution');assert(host.room.prepared);assert.equal(host.room.notebook.filter(c=>c.type==='Investigation').length,1);assert.equal(host.room.trap,null);
-  if(n===2){const other=crew[1];assert(other.room.trap||other.room.notebook.some(c=>c.type==='Trap'));assert(!host.room.trapUpdates.length);assert(!host.room.notebook.some(c=>c.type==='Trap'));}
+  if(n===2){const other=crew[1];assert.equal(other.room.prepared,false);assert(other.room.trap||other.room.notebook.some(c=>c.type==='Trap'));assert(!host.room.trapUpdates.length);assert(!host.room.notebook.some(c=>c.type==='Trap'));}
   observers.push({host,crew});console.log(`PASS ${n} hunters: map, immediate choices, no checkbox, authorization, opening capture/Wait rejection, draft conflicts, idempotent immutable locks, preparation and private trap handling.`);
 }
 await observers[0].host.call('chat',{text:'ROOM_ONE_MARKER'});await observers[1].host.call('sync');assert(!JSON.stringify(observers[1].host.room).includes('ROOM_ONE_MARKER'));

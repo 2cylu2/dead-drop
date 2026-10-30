@@ -31,7 +31,7 @@ A reasonable planning allowance is several focused development days plus time to
 - Single capture, shared capture, incorrect captures, and noncapturing hunters in the Ghost's district.
 - Investigate occurs only when capture has not ended the match; Ghost moves once in continuing rounds and never after a terminal result.
 - Preparation before Capture, spending on every attempt, persistence without stacking, and timeout preservation.
-- One private trap per hunter, replacement, two-movement expiry, entry-only activation, overlapping reports, preparation on trigger, and no terminal movement/activation.
+- One private trap per hunter, replacement, two-movement expiry, entry-only activation, overlapping reports, no preparation granted or replenished on trigger (existing readiness is preserved), and no terminal movement/activation.
 - Correct escape after round six, no score/tiebreaker, correct final path, and explicit abandonment.
 
 ### Networking, deadlines, and concurrency

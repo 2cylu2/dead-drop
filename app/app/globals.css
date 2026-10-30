@@ -21,3 +21,11 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.district.available:hover:enabled,button:active:enabled{transform:none}}
 .action-options label.chosen:after{content:none}.action-check{display:none;position:absolute;right:10px;top:11px;color:var(--accent)}.chosen .action-check{display:block}.ghost-marker{display:flex;align-items:center;gap:4px;color:#f2c87e;font:10px/1.5 var(--mono)}.audio-popover .audio-error{margin:12px 0 0;color:#f1b3a5;font-size:12px}
 .audio-popover .music-toggle{display:flex;align-items:center;gap:9px;margin:0 0 16px;font-size:13px}.music-toggle input{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--accent);flex-shrink:0}
+
+/* Keep the invitation code easy to read and copy beside the lobby title. */
+.invite-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px 24px;border:1px solid #8d764e;border-radius:5px;background:#e8b15a08;flex-shrink:0}
+.invite-card>span{font:11px var(--mono);letter-spacing:.15em;color:var(--muted)}
+.invite-card>strong{font:clamp(26px,4vw,38px)/1.2 var(--mono);letter-spacing:.12em;color:var(--accent);user-select:all}
+@media(max-width:700px){.match-heading:has(.invite-card){flex-direction:column;align-items:stretch}.invite-card{width:100%}}
+
+.header-right{flex-wrap:wrap;justify-content:flex-end}.header-right>.quiet{white-space:nowrap}

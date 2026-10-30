@@ -84,3 +84,7 @@ Use environment variables for server-only secrets when needed and commit a safe 
 Explain the exact observed failure and the smallest remedy before changing architecture. First check whether a supported Sites route/storage/session configuration fixes it. Do not infer that all Cloudflare features can be provisioned through Sites.
 
 If public access, durable state, secure guest sessions, or atomic authoritative updates cannot be made to work on this account/runtime, the Sites-only publication goal is blocked. Present a separately verified free alternative for approval; do not automatically adopt a paid backend or claim the original goal has been met.
+
+## Room invitations
+
+Keep room links in the form `/?room=CODE`, built from the current site origin, with a visible room code as fallback. Links prefill the code; visitors enter a name and join the lobby. They do not grant Sites viewer access or another player's private seat. For public play, publish the complete Worker and D1 application and enable the intended visitor audience. Verify a copied link on the actual published origin in a signed-out external browser, then create, join, reconnect, and finish a match with the local server offline. Public invite functionality is not verified by the local build.

@@ -4,16 +4,16 @@ October 30, 2026. `GAME_RULES.md` is authoritative. This revision implements the
 
 ## Experience
 
-Two to eight human hunters search a city for the Ghost. Read private evidence, exchange claims, bluff about plans, and move/act simultaneously. Public hunter positions make the Ghost's public movement rule predictable: it chooses the neighboring district with fewer hunters, breaking ties by lower printed number.
+Two to eight human players search a city for the Ghost. Read private evidence, exchange claims, lie about plans, and move/act simultaneously. Public player positions make the Ghost's public movement rule predictable: it chooses the neighboring district with fewer players, breaking ties by lower printed number.
 
-Prepare before Capture: Investigate for partial evidence and readiness, or predict the Ghost's arrival with a private trap. Capture spends readiness; a miss means preparing again. Trap reports give exact arrival locations but still require an explicit capture. Shared successful captures share victory; six failures mean escape with no winner.
+Prepare before Capture: Investigate for partial evidence and readiness, and use a private trap to learn the Ghost's exact arrival location. Capture spends readiness; a miss means preparing again. Trap reports do not grant preparation or restrain the Ghost. Placement remains unrestricted by previous investigations. A capture still needs preparation from Investigate. Shared successful captures share victory; six failures mean escape with no winner.
 
 ## Approved scope
 
-- Six-district ring for 2–4 hunters; twelve for 5–8, fixed at start.
+- Six-district ring for 2–4 players; twelve for 5–8, fixed at start.
 - One up-to-75-second decision/discussion window per round, early close on all locks, six-second continuing reveal.
 - Investigate, Set Trap, Capture. No voluntary Wait; stay/no action is timeout fallback only.
-- One private readiness state and one active two-movement trap per hunter.
+- One private readiness state and one active two-movement trap per player.
 - Half-map opening exclusions, two-district investigations, exact historical trap arrival reports.
 - Public positions, private choices until reveal, private notebooks/traps/readiness.
 - No acknowledgment checkbox or How to play button. Teach via a short visible lobby introduction and contextual instructions.

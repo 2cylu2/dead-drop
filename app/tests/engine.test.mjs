@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, beginRound, choose, start, resolve, ghostDestination, view, neighbors, mapSize } from '../lib/engine.ts';
+import { RULES_VERSION, advance, beginRound, choose, start, resolve, ghostDestination, view, neighbors, mapSize } from '../lib/engine.ts';
 function room(n=2,seed=54321) {
-  return { rulesVersion:2, code:'ABCDEF', match:'m', version:1, phase:'Lobby', phaseId:0, round:0, size:6, deadline:null, activity:1000, host:'0',
+  return { rulesVersion:RULES_VERSION, code:'ABCDEF', match:'m', version:1, phase:'Lobby', phaseId:0, round:0, size:6, deadline:null, activity:1000, host:'0',
     players:Array.from({length:n},(_,i)=>({id:String(i),session:'credential_marker_'+i,name:'Hunter '+i,seen:1000,ready:true,position:0,clues:[],choice:null,chatTimes:[],prepared:false,trap:null,trapUpdates:[]})),
     ghost:0,path:[],seed,events:[],chat:[],winners:[],requests:{} };
 }
@@ -34,12 +34,12 @@ test('a miss consumes readiness, a timeout does not, and readiness never stacks'
   const r=setup();const [a,b]=r.players;a.position=3;b.position=4;a.prepared=true;b.prepared=true;lock(r,a,3,'Capture');resolve(r,76000);assert(!a.prepared);assert(b.prepared);assert.equal(b.choice.action,'None');assert.equal(b.position,4);next(r);
   assert.throws(()=>choose(r,a,{destination:3,action:'Capture',revision:0},false,r.deadline-1),/not ready/);lock(r,a,3,'Investigate',r.deadline-1);lock(r,b,4,'Investigate',r.deadline-1);assert.equal(a.prepared,true);assert.equal(b.prepared,true);
 });
-test('traps arm before movement, all overlapping traps trigger privately and ready their owners',()=>{
-  const r=setup(4);r.players.forEach((p,i)=>p.position=i<2?0:2);
+test('overlapping traps report privately, preserve readiness and never prepare an unprepared owner',()=>{
+  const r=setup(4);r.players.forEach((p,i)=>p.position=i<2?0:2);r.players[0].prepared=true;
   lock(r,r.players[0],0,'Set Trap');lock(r,r.players[1],0,'Set Trap');lock(r,r.players[2],2,'Investigate');lock(r,r.players[3],2,'Investigate');
-  assert.equal(r.ghost,0);for(const p of r.players.slice(0,2)){assert(p.prepared);assert.equal(p.trap,null);assert.deepEqual(p.clues.at(-1),{round:1,type:'Trap',districts:[0]});}
+  assert.equal(r.ghost,0);for(const p of r.players.slice(0,2)){assert.equal(p.prepared,p.id==='0');assert.equal(p.trap,null);assert.deepEqual(p.clues.at(-1),{round:1,type:'Trap',districts:[0]});}
   const v=view(r,r.players[2],1001);assert(v.notebook.every(c=>c.type!=='Trap'));assert(!v.events.some(e=>e.text.includes('trap caught')));assert(!('ghost'in v));assert(v.players.every(p=>!('prepared'in p)&&!('trap'in p)));
-  next(r);lock(r,r.players[0],0,'Capture',r.deadline-1);lock(r,r.players[1],0,'Capture',r.deadline-1);lock(r,r.players[2],2,'Investigate',r.deadline-1);lock(r,r.players[3],2,'Investigate',r.deadline-1);assert.deepEqual(r.winners,['0','1']);
+  next(r);assert.throws(()=>lock(r,r.players[1],0,'Capture',r.deadline-1),/Investigate first/);lock(r,r.players[0],0,'Capture',r.deadline-1);lock(r,r.players[1],0,'Investigate',r.deadline-1);lock(r,r.players[2],2,'Investigate',r.deadline-1);lock(r,r.players[3],2,'Investigate',r.deadline-1);assert.deepEqual(r.winners,['0']);
 });
 test('placing a trap on the Ghost does not detect it; two missed moves expire it',()=>{
   const r=setup();const [a,b]=r.players;a.position=1;b.position=3;lock(r,a,1,'Set Trap');lock(r,b,3,'Investigate');assert.equal(a.trap.remaining,1);assert(!a.prepared);assert(!a.clues.some(c=>c.type==='Trap'));next(r);lock(r,a,1,'Investigate',r.deadline-1);lock(r,b,3,'Investigate',r.deadline-1);assert.equal(a.trap,null);assert(a.trapUpdates.at(-1).text.includes('expired'));
@@ -68,4 +68,17 @@ test('overdue recovery advances one boundary and gives the following phase a ful
 });
 test('different seeds vary fresh matches; repeated views/reconnects never regenerate clues',()=>{
   const setups=new Set();for(let seed=100;seed<120;seed++){const r=room(8,seed);start(r,1000);const before=JSON.stringify(r);setups.add(JSON.stringify([r.ghost,r.players.map(p=>[p.position,p.clues])]));view(r,r.players[0],2000);view(r,r.players[0],3000);assert.equal(JSON.stringify(r),before);}assert(setups.size>10);
+});
+
+test('a trap cannot restore preparation spent on a missed capture',()=>{
+  const r=setup();const [a,b]=r.players;a.position=0;b.position=2;a.prepared=true;a.trap={district:0,remaining:2,placedRound:0};
+  lock(r,a,0,'Capture');lock(r,b,2,'Investigate');assert.equal(r.phase,'Resolution');assert.equal(r.ghost,0);assert.equal(a.clues.at(-1).type,'Trap');assert.equal(a.trap,null);assert(!a.prepared);
+  next(r);assert.throws(()=>lock(r,a,0,'Capture',r.deadline-1),/Investigate first/);lock(r,a,0,'Investigate',r.deadline-1);lock(r,b,2,'Investigate',r.deadline-1);assert(a.prepared);
+});
+test('uninvestigated destinations allow traps on both maps without granting capture readiness',()=>{
+  for(const n of [2,8]){const r=setup(n);const a=r.players[0];a.position=0;r.players.slice(1).forEach(p=>p.position=2);
+    lock(r,a,0,'Set Trap');for(const p of r.players.slice(1))lock(r,p,2,'Investigate');
+    assert.equal(r.ghost,0);assert.equal(a.clues.at(-1).type,'Trap');assert(!a.prepared);assert(!a.clues.some(c=>c.type==='Investigation'));
+    next(r);assert.throws(()=>lock(r,a,0,'Capture',r.deadline-1),/Investigate first/);
+  }
 });
