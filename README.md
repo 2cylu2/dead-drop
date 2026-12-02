@@ -4,6 +4,8 @@
 
 The Ghost is a fugitive hiding somewhere in the city. Follow your private clues, outsmart your rivals, and be the first to capture them. Play with **2–8 friends** in your browsers, with up to six rounds per match.
 
+Play here: https://dead-drop.clu37.workers.dev
+
 ## How to play
 
 Create a room, share its invite link or room code, and press Ready. The host starts once everyone is connected and ready.
